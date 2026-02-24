@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Apprenticeship Retention Intelligence</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f172a;font-family:system-ui,-apple-system,sans-serif;color:#e2e8f0;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0f172a}::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+select,input,button{font-family:inherit}
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.login-box{text-align:center;padding:32px}
+.logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;box-shadow:0 8px 40px rgba(14,165,233,0.25);color:white;font-weight:700;font-size:22px}
+.login-box h1{color:#f1f5f9;font-size:26px;font-weight:700;margin:0 0 6px}
+.login-box p{color:#64748b;font-size:13px;margin:0 0 6px}
+.login-box .sub{color:#475569;font-size:12px;margin:0 0 32px}
+.pw-input{width:280px;padding:12px 16px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f1f5f9;font-size:14px;outline:none;font-family:monospace}
+.pw-input.err{border:2px solid #ef4444}
+.login-btn{margin-top:14px;padding:11px 32px;border-radius:10px;border:none;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(14,165,233,0.3)}
+.pw-err{color:#ef4444;font-size:12px;margin-top:12px;display:none}
+#app{display:none}
+.topbar{background:#1e293b;border-bottom:1px solid #334155;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px}
+.topbar h1{margin:0;font-size:16px;font-weight:700;color:#f1f5f9}
+.topbar .subtitle{margin:0;font-size:11px;color:#64748b}
+.topbar-right{display:flex;align-items:center;gap:16px;font-size:11px;color:#475569}
+.topbar-badge{padding:4px 12px;border-radius:6px;background:#0f172a;border:1px solid #334155}
+.container{max-width:1100px;margin:0 auto;padding:24px 32px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.card{background:#1e293b;border-radius:14px;padding:18px 20px;border:1px solid #334155}
+.card-label{font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.card-value{font-size:28px;font-weight:800;color:#f1f5f9;line-height:1}
+.card-sub{font-size:11px;font-weight:500;margin-top:4px}
+.section{background:#1e293b;border-radius:14px;border:1px solid #334155;margin-bottom:24px;overflow:hidden}
+.section-header{padding:14px 20px;border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.section-title{font-size:13px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em}
+.dist-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;padding:0 20px 16px}
+.dist-seg{flex:1;border-radius:2px;cursor:pointer;transition:transform 0.15s}
+.dist-seg:hover{transform:scaleY(2)}
+.legend{display:flex;gap:16px;font-size:11px}
+.filters{display:flex;align-items:center;gap:8px}
+.filters input,.filters select{padding:7px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;font-size:12px;color:#e2e8f0;outline:none}
+.filters input{width:160px}
+.filters select{cursor:pointer}
+.table-head{display:grid;grid-template-columns:2fr 1.5fr 0.5fr 0.6fr 0.5fr 0.5fr 0.5fr 0.7fr;padding:8px 20px;background:#0f172a;border-bottom:1px solid #1e293b;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.08em}
+.table-row{display:grid;grid-template-columns:2fr 1.5fr 0.5fr 0.6fr 0.5fr 0.5fr 0.5fr 0.7fr;padding:12px 20px;border-bottom:1px solid #1e293b;align-items:center;cursor:pointer;transition:background 0.12s}
+.table-row:hover{background:#0f172a}
+.name-cell{font-weight:600;color:#f1f5f9;font-size:13px}
+.prog-cell{font-size:12px;color:#94a3b8}
+.prog-cell .emp{font-size:10px;color:#475569}
+.nlp-badge{font-size:11px;padding:2px 6px;border-radius:4px;font-weight:700}
+.risk-cell{display:flex;align-items:center;gap:4px}
+.risk-score{font-size:14px;font-weight:800}
+.risk-label{font-size:9px;font-weight:700;text-transform:uppercase}
+.empty-msg{padding:40px;text-align:center;color:#475569;font-size:13px}
+/* Detail view */
+#detail{display:none}
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;color:#60a5fa;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:20px;padding:0}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+.detail-name{font-size:22px;font-weight:700;color:#f1f5f9}
+.detail-meta{display:flex;gap:12px;margin-top:6px;font-size:13px;color:#94a3b8;flex-wrap:wrap}
+.detail-meta .sep{color:#475569}
+.progress-row{margin-top:10px;display:flex;align-items:center;gap:12px;font-size:12px;color:#64748b}
+.progress-row .small{font-size:11px;color:#475569}
+.risk-badge{text-align:center;padding:12px 24px;border-radius:12px}
+.risk-badge .score{font-size:32px;font-weight:800;line-height:1}
+.risk-badge .rlabel{font-size:11px;font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:0.08em}
+.detail-grid{display:grid;grid-template-columns:240px 1fr;gap:16px;margin-bottom:20px}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dim-card{background:#1e293b;border-radius:14px;padding:16px;border:1px solid #334155}
+.dim-card h4{margin:0 0 8px;font-size:13px;font-weight:600;color:#e2e8f0}
+.dim-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dim-val{font-size:22px;font-weight:800}
+.dim-sub{font-size:11px;color:#64748b;margin-bottom:6px}
+.dim-footer{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:#475569}
+.bar-outer{width:100%;height:6px;border-radius:6px;background:#0f172a;overflow:hidden}
+.bar-inner{height:100%;border-radius:6px;transition:width 0.4s}
+.skill-row{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:5px}
+.skill-name{width:95px;color:#94a3b8;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.skill-bar{flex:1}
+.skill-score{font-weight:700;width:26px;text-align:right}
+.skill-att{color:#475569;font-size:9px;width:40px}
+.nlp-section{background:#1e293b;border-radius:14px;padding:20px;border:1px solid #334155;margin-bottom:20px}
+.nlp-title{margin:0 0 14px;font-size:13px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em}
+.nlp-count{font-size:10px;padding:2px 8px;border-radius:4px;background:#7c3aed;color:white;font-weight:600;margin-left:8px}
+.nlp-empty{padding:16px;text-align:center;color:#475569;font-size:13px}
+.nlp-flag{padding:14px 16px;border-radius:10px;background:#0f172a;margin-bottom:10px}
+.nlp-flag-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sev-badge{font-size:10px;padding:2px 8px;border-radius:4px;color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:0.05em}
+.nlp-source{font-size:12px;color:#94a3b8}
+.nlp-date{font-size:11px;color:#475569}
+.nlp-excerpt{margin:0 0 8px;font-size:13px;color:#cbd5e1;line-height:1.5;font-style:italic}
+.nlp-keywords{display:flex;gap:6px;flex-wrap:wrap}
+.kw-tag{font-size:10px;padding:2px 8px;border-radius:4px;background:#1e293b;border:1px solid #334155;color:#f87171;font-weight:500}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.info-card{background:#1e293b;border-radius:14px;padding:16px;border:1px solid #334155}
+.info-card h4{margin:0 0 10px;font-size:13px;font-weight:600;color:#94a3b8}
+.mentor-name{font-size:14px;color:#e2e8f0;font-weight:600}
+.mentor-date{font-size:12px;color:#64748b;margin-top:4px}
+.mentor-warn{margin-top:6px;font-size:11px;color:#ef4444;font-weight:600}
+.notes-text{font-size:13px;color:#cbd5e1;line-height:1.5}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:1fr}.dim-grid{grid-template-columns:1fr}.bottom-grid{grid-template-columns:1fr}
+.table-head,.table-row{grid-template-columns:2fr 0.7fr}
+.table-head span:nth-child(n+3),.table-row>*:nth-child(n+3){display:none}
+.table-head span:nth-child(8),.table-row>*:nth-child(8){display:flex}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo">RI</div>
+    <h1>Apprenticeship Retention Intelligence</h1>
+    <p>Multi-Signal Learner Risk Assessment Dashboard</p>
+    <p class="sub">Built by Alex Mendiola using Claude</p>
+    <div>
+      <input type="password" id="pw" class="pw-input" placeholder="Enter password" autofocus/>
+      <br/>
+      <button class="login-btn" id="login-btn">Access Dashboard</button>
+    </div>
+    <p class="pw-err" id="pw-err">Incorrect password. Try again.</p>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">RI</div>
+      <div>
+        <h1>Apprenticeship Retention Intelligence</h1>
+        <p class="subtitle">Multi-Signal Learner Risk Assessment</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-badge">Data as of Feb 21, 2025</span>
+      <span>Prototype by Alex Mendiola</span>
+    </div>
+  </div>
+  <div class="container">
+    <div id="dashboard"></div>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<script>
+var PASS="craft2025";
+var WEIGHTS={rtiGrade:.20,competencyPace:.25,ojtHours:.20,skillsScore:.15,nlpRisk:.20};
+var LEARNERS=[
+{id:1,name:"Maria Santos",program:"Early Childhood Education",employer:"Bright Horizons Child Development",cohort:"ECE-2024-Fall",weeksIn:27,totalWeeks:52,rtiGrade:62,rtiTrend:[78,75,71,68,65,62],rtiAvg:79,cc:8,ct:24,cap:12,ojl:620,oje:780,ojt:2000,skills:[{n:"Lesson Planning",s:72,a:3},{n:"Classroom Mgmt",s:58,a:4},{n:"Dev. Assessment",s:65,a:2},{n:"Family Comm.",s:81,a:1}],nlp:[{src:"Weekly Reflection",dt:"2025-02-14",kw:["overwhelmed","behind","struggling"],sev:"high",ex:"I feel like I am falling further behind every week. The classroom hours plus coursework is overwhelming..."},{src:"Mentor Check-in",dt:"2025-02-07",kw:["childcare","schedule conflict"],sev:"medium",ex:"Mentioned ongoing childcare issues affecting her ability to attend Friday classroom placements."},{src:"Discussion Post",dt:"2025-01-28",kw:["considering leaving","not sure"],sev:"critical",ex:"Sometimes I am not sure if this program is the right fit. I have been considering other options..."}],mentor:"Dr. Patricia Webb, Ed.D.",lastContact:"2025-02-14",notes:"Single parent. Financial aid dependent. Excelled first 8 weeks, decline started after placement site change in November."},
+{id:2,name:"James Okafor",program:"Instructional Tech Specialist",employer:"Denver Public Schools",cohort:"ITS-2024-Fall",weeksIn:25,totalWeeks:43,rtiGrade:84,rtiTrend:[82,80,83,85,84,84],rtiAvg:81,cc:16,ct:20,cap:14,ojl:510,oje:530,ojt:1000,skills:[{n:"LMS Admin",s:88,a:1},{n:"EdTech Integration",s:79,a:2},{n:"Data Reporting",s:91,a:1},{n:"Teacher Training",s:85,a:1}],nlp:[],mentor:"Robert Kim, M.Ed.",lastContact:"2025-02-18",notes:"Strong performer. Ahead on competencies. On track for early completion."},
+{id:3,name:"Ashley Turner",program:"Early Childhood Education",employer:"KinderCare Learning Companies",cohort:"ECE-2024-Fall",weeksIn:27,totalWeeks:52,rtiGrade:71,rtiTrend:[85,82,79,76,73,71],rtiAvg:79,cc:10,ct:24,cap:12,ojl:580,oje:780,ojt:2000,skills:[{n:"Lesson Planning",s:84,a:1},{n:"Classroom Mgmt",s:71,a:3},{n:"Dev. Assessment",s:69,a:3},{n:"Family Comm.",s:90,a:1}],nlp:[{src:"Weekly Reflection",dt:"2025-02-10",kw:["exhausted","covering classrooms"],sev:"medium",ex:"Covering two classrooms at KinderCare due to staffing shortages. Hard to focus on coursework after 10-hour days."}],mentor:"Dr. Patricia Webb, Ed.D.",lastContact:"2025-02-10",notes:"OJT hours gap is employer-driven (staffing shortages). RTI decline correlates with overwork."},
+{id:4,name:"Devon Washington",program:"Special Ed Paraprofessional",employer:"Chicago Public Schools",cohort:"SPED-2024-Fall",weeksIn:24,totalWeeks:52,rtiGrade:55,rtiTrend:[70,65,62,58,56,55],rtiAvg:76,cc:5,ct:22,cap:10,ojl:320,oje:500,ojt:2000,skills:[{n:"IEP Implementation",s:52,a:4},{n:"Behavior Intervention",s:61,a:3},{n:"Data Collection",s:68,a:2},{n:"Assistive Tech",s:82,a:1}],nlp:[{src:"Weekly Reflection",dt:"2025-02-17",kw:["lost","confused","no support"],sev:"high",ex:"I feel lost in the special education law coursework. My cooperating teacher does not explain the IEP process well and I have no support."},{src:"Email to Coordinator",dt:"2025-02-12",kw:["transportation","cannot attend"],sev:"medium",ex:"My car broke down again. I cannot get to my school placement this week. Is there any way to make up hours?"},{src:"Peer Message",dt:"2025-02-05",kw:["thinking about quitting","waste of time"],sev:"critical",ex:"Honestly thinking about quitting. This feels like a waste of time if I cant even get to the school."}],mentor:"Angela Reeves, M.S.Ed.",lastContact:"2025-01-29",notes:"Transportation barrier is primary blocker. Mentor contact lapsed 3+ weeks. Multiple critical NLP flags. Immediate intervention required."},
+{id:5,name:"Priya Mehta",program:"Instructional Tech Specialist",employer:"Fairfax County Public Schools",cohort:"ITS-2024-Fall",weeksIn:25,totalWeeks:43,rtiGrade:91,rtiTrend:[88,89,90,91,91,91],rtiAvg:81,cc:17,ct:20,cap:14,ojl:560,oje:530,ojt:1000,skills:[{n:"LMS Admin",s:94,a:1},{n:"EdTech Integration",s:89,a:1},{n:"Data Reporting",s:92,a:1},{n:"Teacher Training",s:88,a:1}],nlp:[],mentor:"Sarah Lin, M.Ed.",lastContact:"2025-02-19",notes:"Exemplary learner. Ahead on all dimensions. Potential mentor candidate for next cohort."},
+{id:6,name:"Carlos Reyes",program:"K-8 Teaching Assistant",employer:"Houston ISD",cohort:"TA-2024-Fall",weeksIn:27,totalWeeks:52,rtiGrade:74,rtiTrend:[76,75,74,74,73,74],rtiAvg:79,cc:11,ct:24,cap:12,ojl:700,oje:780,ojt:2000,skills:[{n:"Small Group Instr.",s:88,a:1},{n:"Progress Monitor.",s:75,a:2},{n:"Diff. Support",s:70,a:2},{n:"Student Engage.",s:82,a:1}],nlp:[{src:"Weekly Reflection",dt:"2025-02-03",kw:["boring","repetitive"],sev:"low",ex:"The coursework feels repetitive. I already know most of this from working in the classroom every day."}],mentor:"Dr. Angela Morris, Ed.D.",lastContact:"2025-02-17",notes:"Disengagement risk, not academic. Strong OJT. May benefit from accelerated pathway."},
+{id:7,name:"Brittany Cole",program:"Special Ed Paraprofessional",employer:"Metro Nashville Public Schools",cohort:"SPED-2024-Fall",weeksIn:24,totalWeeks:52,rtiGrade:78,rtiTrend:[74,75,76,77,78,78],rtiAvg:76,cc:11,ct:22,cap:10,ojl:490,oje:500,ojt:2000,skills:[{n:"IEP Implementation",s:80,a:2},{n:"Behavior Intervention",s:76,a:2},{n:"Data Collection",s:85,a:1},{n:"Assistive Tech",s:90,a:1}],nlp:[],mentor:"Angela Reeves, M.S.Ed.",lastContact:"2025-02-16",notes:"Steady improvement across all dimensions. On track."},
+{id:8,name:"Terrence Mitchell",program:"K-8 Teaching Assistant",employer:"Baltimore City Public Schools",cohort:"TA-2024-Fall",weeksIn:27,totalWeeks:52,rtiGrade:68,rtiTrend:[72,71,70,69,68,68],rtiAvg:79,cc:7,ct:24,cap:12,ojl:540,oje:780,ojt:2000,skills:[{n:"Small Group Instr.",s:76,a:2},{n:"Progress Monitor.",s:60,a:4},{n:"Diff. Support",s:55,a:3},{n:"Student Engage.",s:72,a:2}],nlp:[{src:"Mentor Note",dt:"2025-02-13",kw:["absent","unresponsive"],sev:"high",ex:"Terrence has missed 3 scheduled mentor sessions. Not responding to texts or emails for past 10 days."},{src:"Weekly Reflection",dt:"2025-01-31",kw:["money problems","second job"],sev:"medium",ex:"Picked up a second job to cover rent. Struggling to balance everything with the school schedule right now."}],mentor:"Dr. Angela Morris, Ed.D.",lastContact:"2025-01-30",notes:"Communication blackout most concerning. Last mentor contact 25+ days ago. Financial stress driving disengagement."}
+];
+
+function calcDims(l){
+  var r=Math.max(0,Math.min(100,(l.rtiAvg-l.rtiGrade)*4+(l.rtiTrend[0]-l.rtiTrend[5])*2));
+  var c=l.ct>0?Math.max(0,Math.min(100,((l.cap-l.cc)/Math.max(1,l.cap))*100+20)):0;
+  var o=l.oje>0?Math.max(0,Math.min(100,((l.oje-l.ojl)/l.oje)*120)):0;
+  var as=0,aa=0;for(var i=0;i<l.skills.length;i++){as+=l.skills[i].s;aa+=l.skills[i].a}
+  as/=l.skills.length;aa/=l.skills.length;
+  var sk=Math.max(0,Math.min(100,(80-as)*2+(aa-1.5)*15));
+  var sv={critical:40,high:25,medium:12,low:4},nl=0;
+  for(var i=0;i<l.nlp.length;i++)nl+=sv[l.nlp[i].sev]||0;
+  nl=Math.min(100,nl);
+  return{rti:Math.round(r),comp:Math.round(c),ojt:Math.round(o),skill:Math.round(sk),nlp:Math.round(nl)};
+}
+function calcRisk(d){return Math.round(d.rti*WEIGHTS.rtiGrade+d.comp*WEIGHTS.competencyPace+d.ojt*WEIGHTS.ojtHours+d.skill*WEIGHTS.skillsScore+d.nlp*WEIGHTS.nlpRisk)}
+function rl(s){
+  if(s>=70)return{label:"Critical",color:"#dc2626",bg:"#451a1a",border:"#7f1d1d"};
+  if(s>=50)return{label:"High",color:"#ea580c",bg:"#431407",border:"#7c2d12"};
+  if(s>=30)return{label:"Moderate",color:"#ca8a04",bg:"#422006",border:"#713f12"};
+  return{label:"Low",color:"#16a34a",bg:"#052e16",border:"#14532d"};
+}
+function dc(v){return v>=60?"#dc2626":v>=35?"#ea580c":v>=15?"#ca8a04":"#16a34a"}
+function sevColor(s){return{critical:"#dc2626",high:"#ea580c",medium:"#ca8a04",low:"#64748b"}[s]||"#64748b"}
+
+// Enrich data
+var data=LEARNERS.map(function(l){var d=calcDims(l);var o=calcRisk(d);var r=rl(o);return{raw:l,dims:d,overall:o,risk:r}});
+
+// SVG helpers
+function miniChart(vals,color,w,ht){
+  w=w||140;ht=ht||40;
+  var mn=Math.min.apply(null,vals)-5,mx=Math.max.apply(null,vals)+5,rng=mx-mn||1;
+  var pts=vals.map(function(v,i){return Math.round((i/(vals.length-1))*w)+","+Math.round(ht-((v-mn)/rng)*ht)});
+  var line="M"+pts.join(" L");
+  var area=line+" L"+w+","+ht+" L0,"+ht+" Z";
+  return '<svg width="'+w+'" height="'+ht+'" style="display:block"><path d="'+area+'" fill="'+color+'" fill-opacity="0.15"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+function radarSVG(dims,size){
+  size=size||200;var cx=size/2,cy=size/2,r=size*.36;
+  var labels=["RTI","Comp.","OJT","Skills","NLP"];
+  var vals=[dims.rti,dims.comp,dims.ojt,dims.skill,dims.nlp];
+  var n=5;
+  function ang(i){return(Math.PI*2*i/n)-Math.PI/2}
+  function pt(i,p){var a=ang(i);return{x:Math.round(cx+Math.cos(a)*r*p),y:Math.round(cy+Math.sin(a)*r*p)}}
+  var svg='<svg width="'+size+'" height="'+size+'" style="display:block;margin:0 auto">';
+  [.25,.5,.75,1].forEach(function(p){var pts=[];for(var i=0;i<n;i++){var pp=pt(i,p);pts.push(pp.x+","+pp.y)}svg+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="#334155" stroke-width="0.5"/>'});
+  for(var i=0;i<n;i++){var p=pt(i,1);svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p.x+'" y2="'+p.y+'" stroke="#334155" stroke-width="0.5"/>'}
+  var dpts=vals.map(function(v,i){var p=pt(i,Math.min(v,100)/100);return p.x+","+p.y});
+  svg+='<polygon points="'+dpts.join(" ")+'" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="2"/>';
+  labels.forEach(function(lb,i){var p=pt(i,1.25);svg+='<text x="'+p.x+'" y="'+p.y+'" text-anchor="middle" dominant-baseline="middle" fill="#94a3b8" font-size="9" font-family="system-ui">'+lb+'</text>'});
+  svg+='</svg>';return svg;
+}
+
+function bar(val,max,color,height){
+  height=height||6;var pct=Math.min(100,(val/max)*100);
+  return '<div class="bar-outer" style="height:'+height+'px;border-radius:'+height+'px"><div class="bar-inner" style="width:'+pct+'%;background:'+(color||"#3b82f6")+';border-radius:'+height+'px"></div></div>';
+}
+
+// LOGIN
+document.getElementById("login-btn").onclick=tryLogin;
+document.getElementById("pw").onkeydown=function(e){if(e.key==="Enter")tryLogin()};
+function tryLogin(){
+  var pw=document.getElementById("pw").value;
+  if(pw===PASS){document.getElementById("login-screen").style.display="none";document.getElementById("app").style.display="block";renderDashboard()}
+  else{document.getElementById("pw").classList.add("err");document.getElementById("pw-err").style.display="block"}
+}
+
+var currentFilter={search:"",prog:"all",risk:"all",sort:"risk"};
+
+function renderDashboard(){
+  document.getElementById("detail").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  var progs=[];LEARNERS.forEach(function(l){if(progs.indexOf(l.program)===-1)progs.push(l.program)});
+  var crit=data.filter(function(d){return d.risk.label==="Critical"}).length;
+  var high=data.filter(function(d){return d.risk.label==="High"}).length;
+  var nlpC=data.reduce(function(s,d){return s+d.raw.nlp.length},0);
+  var avg=Math.round(data.reduce(function(s,d){return s+d.overall},0)/data.length);
+  var avgR=rl(avg);
+
+  var filtered=data.filter(function(d){
+    if(currentFilter.search&&d.raw.name.toLowerCase().indexOf(currentFilter.search.toLowerCase())===-1)return false;
+    if(currentFilter.prog!=="all"&&d.raw.program!==currentFilter.prog)return false;
+    if(currentFilter.risk!=="all"&&d.risk.label.toLowerCase()!==currentFilter.risk)return false;
+    return true;
+  }).sort(function(a,b){return currentFilter.sort==="risk"?b.overall-a.overall:a.raw.name.localeCompare(b.raw.name)});
+
+  var sorted=data.slice().sort(function(a,b){return b.overall-a.overall});
+
+  var html='<div class="cards">';
+  [{l:"Active Learners",v:LEARNERS.length,c:"#3b82f6",s:progs.length+" programs"},{l:"Critical / High Risk",v:crit+high,c:"#ef4444",s:crit+" critical, "+high+" high"},{l:"NLP Flags",v:nlpC,c:"#a855f7",s:"Across all learners"},{l:"Avg Risk Score",v:avg,c:avgR.color,s:avgR.label+" overall"}].forEach(function(m){
+    html+='<div class="card"><div class="card-label">'+m.l+'</div><div class="card-value">'+m.v+'</div><div class="card-sub" style="color:'+m.c+'">'+m.s+'</div></div>';
+  });
+  html+='</div>';
+
+  // distribution
+  html+='<div class="section"><div style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center"><span class="section-title">Risk Distribution</span><div class="legend">';
+  [{l:"Critical",c:"#dc2626"},{l:"High",c:"#ea580c"},{l:"Moderate",c:"#ca8a04"},{l:"Low",c:"#16a34a"}].forEach(function(r){
+    var ct=data.filter(function(d){return d.risk.label===r.l}).length;
+    html+='<span style="color:'+r.c+';font-weight:600">'+r.l+': '+ct+'</span>';
+  });
+  html+='</div></div><div class="dist-bar">';
+  sorted.forEach(function(d){
+    html+='<div class="dist-seg" style="background:'+d.risk.color+'" title="'+d.raw.name+': '+d.overall+'" data-id="'+d.raw.id+'"></div>';
+  });
+  html+='</div></div>';
+
+  // table
+  html+='<div class="section"><div class="section-header"><h3 style="font-size:14px;font-weight:700;color:#e2e8f0">Learner Risk Assessment ('+filtered.length+')</h3><div class="filters">';
+  html+='<input type="text" id="f-search" placeholder="Search learners..." value="'+currentFilter.search+'"/>';
+  html+='<select id="f-prog"><option value="all">All Programs</option>';
+  progs.forEach(function(p){html+='<option value="'+p+'"'+(currentFilter.prog===p?' selected':'')+'>'+p+'</option>'});
+  html+='</select><select id="f-risk"><option value="all">All Risk Levels</option><option value="critical"'+(currentFilter.risk==="critical"?" selected":"")+'>Critical</option><option value="high"'+(currentFilter.risk==="high"?" selected":"")+'>High</option><option value="moderate"'+(currentFilter.risk==="moderate"?" selected":"")+'>Moderate</option><option value="low"'+(currentFilter.risk==="low"?" selected":"")+'>Low</option></select>';
+  html+='</div></div>';
+  html+='<div class="table-head"><span>Learner</span><span>Program</span><span>RTI</span><span>Comp.</span><span>OJT</span><span>Skills</span><span>NLP</span><span style="cursor:pointer" id="sort-toggle">Risk &#x2195;</span></div>';
+
+  filtered.forEach(function(d){
+    var l=d.raw;var avgSk=Math.round(l.skills.reduce(function(s,a){return s+a.s},0)/l.skills.length);
+    var hasCrit=l.nlp.some(function(f){return f.sev==="critical"});
+    html+='<div class="table-row" data-id="'+l.id+'">';
+    html+='<div><span class="name-cell">'+l.name+'</span>'+(hasCrit?' \uD83D\uDD34':'')+'</div>';
+    html+='<div class="prog-cell"><div>'+l.program+'</div><div class="emp">'+l.employer+'</div></div>';
+    html+='<span style="font-size:13px;font-weight:700;color:'+dc(d.dims.rti)+'">'+l.rtiGrade+'%</span>';
+    html+='<span style="font-size:13px;font-weight:700;color:'+dc(d.dims.comp)+'">'+l.cc+'/'+l.ct+'</span>';
+    html+='<span style="font-size:12px;color:'+dc(d.dims.ojt)+'">'+Math.round((l.ojl/l.oje)*100)+'%</span>';
+    html+='<span style="font-size:12px;color:'+dc(d.dims.skill)+'">'+avgSk+'</span>';
+    if(l.nlp.length>0){
+      html+='<span><span class="nlp-badge" style="background:'+(hasCrit?'rgba(220,38,38,0.15)':'rgba(234,88,12,0.15)')+';color:'+(hasCrit?'#ef4444':'#f97316')+'">'+l.nlp.length+'</span></span>';
+    }else{html+='<span style="font-size:11px;color:#334155">0</span>'}
+    html+='<div class="risk-cell"><span class="risk-score" style="color:'+d.risk.color+'">'+d.overall+'</span><span class="risk-label" style="color:'+d.risk.color+'">'+d.risk.label+'</span><span style="color:#334155;margin-left:4px">\u203A</span></div>';
+    html+='</div>';
+  });
+  if(filtered.length===0)html+='<div class="empty-msg">No learners match your filters.</div>';
+  html+='</div>';
+
+  document.getElementById("dashboard").innerHTML=html;
+
+  // Event listeners
+  document.querySelectorAll(".table-row").forEach(function(el){el.onclick=function(){showDetail(parseInt(el.dataset.id))}});
+  document.querySelectorAll(".dist-seg").forEach(function(el){el.onclick=function(){showDetail(parseInt(el.dataset.id))}});
+  var fs=document.getElementById("f-search");if(fs)fs.oninput=function(){currentFilter.search=fs.value;renderDashboard()};
+  var fp=document.getElementById("f-prog");if(fp)fp.onchange=function(){currentFilter.prog=fp.value;renderDashboard()};
+  var fr=document.getElementById("f-risk");if(fr)fr.onchange=function(){currentFilter.risk=fr.value;renderDashboard()};
+  var st=document.getElementById("sort-toggle");if(st)st.onclick=function(){currentFilter.sort=currentFilter.sort==="risk"?"name":"risk";renderDashboard()};
+}
+
+function showDetail(id){
+  var d=data.find(function(x){return x.raw.id===id});if(!d)return;
+  var l=d.raw,dims=d.dims,overall=d.overall,r=d.risk;
+  var pp=Math.round((l.weeksIn/l.totalWeeks)*100);
+  var daysSince=Math.floor((new Date("2025-02-21")-new Date(l.lastContact))/86400000);
+
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("detail").style.display="block";
+
+  var html='<button class="back-btn" id="back-btn">\u2190 All Learners</button>';
+  html+='<div class="detail-header"><div><div class="detail-name">'+l.name+'</div>';
+  html+='<div class="detail-meta"><span>'+l.program+'</span><span class="sep">|</span><span>'+l.employer+'</span><span class="sep">|</span><span>Cohort: '+l.cohort+'</span></div>';
+  html+='<div class="progress-row"><span>Progress: '+pp+'%</span><div style="width:160px">'+bar(l.weeksIn,l.totalWeeks,"#3b82f6",6)+'</div><span class="small">Week '+l.weeksIn+'/'+l.totalWeeks+'</span></div>';
+  html+='</div><div class="risk-badge" style="background:'+r.bg+';border:1px solid '+r.border+'"><div class="score" style="color:'+r.color+'">'+overall+'</div><div class="rlabel" style="color:'+r.color+'">'+r.label+' Risk</div></div></div>';
+
+  // grid
+  html+='<div class="detail-grid"><div class="dim-card"><h3 style="margin:0 0 8px;font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em">Risk Profile</h3>'+radarSVG(dims,200)+'</div>';
+  html+='<div class="dim-grid">';
+
+  // RTI
+  html+='<div class="dim-card"><div class="dim-top"><h4>RTI Course Grade</h4><span class="dim-val" style="color:'+dc(dims.rti)+'">'+l.rtiGrade+'%</span></div><div class="dim-sub">Cohort avg: '+l.rtiAvg+'% | Trend: '+l.rtiTrend[0]+'\u2192'+l.rtiTrend[5]+'%</div>'+miniChart(l.rtiTrend,dc(dims.rti),200,40)+'</div>';
+
+  // Comp
+  html+='<div class="dim-card"><div class="dim-top"><h4>Competency Pace</h4><span class="dim-val" style="color:'+dc(dims.comp)+'">'+l.cc+'/'+l.ct+'</span></div><div class="dim-sub">Cohort avg: '+l.cap+' competencies</div>'+bar(l.cc,l.ct,dc(dims.comp),8)+'<div class="dim-footer"><span>'+Math.round((l.cc/l.ct)*100)+'% complete</span><span>'+(l.cc>=l.cap?'On/ahead of pace':'Behind pace')+'</span></div></div>';
+
+  // OJT
+  html+='<div class="dim-card"><div class="dim-top"><h4>OJT Hours</h4><span class="dim-val" style="color:'+dc(dims.ojt)+'">'+l.ojl+'</span></div><div class="dim-sub">Expected: '+l.oje+' | Total: '+l.ojt+'</div>'+bar(l.ojl,l.ojt,dc(dims.ojt),8)+'<div class="dim-footer"><span>'+Math.round((l.ojl/l.ojt)*100)+'% of total</span><span>'+(l.ojl>=l.oje?'On track':(l.oje-l.ojl)+' hrs behind')+'</span></div></div>';
+
+  // Skills
+  html+='<div class="dim-card"><h4 style="margin:0 0 8px">Skills Assessments</h4>';
+  l.skills.forEach(function(sk){
+    var c=sk.s>=80?"#22c55e":sk.s>=65?"#ca8a04":"#dc2626";
+    html+='<div class="skill-row"><span class="skill-name">'+sk.n+'</span><div class="skill-bar">'+bar(sk.s,100,c,4)+'</div><span class="skill-score" style="color:'+c+'">'+sk.s+'</span><span class="skill-att">'+sk.a+' att.</span></div>';
+  });
+  html+='</div>';
+  html+='</div></div>';
+
+  // NLP
+  html+='<div class="nlp-section"><div class="nlp-title">Communication &amp; Sentiment Analysis';
+  if(l.nlp.length>0)html+='<span class="nlp-count">'+l.nlp.length+' flag'+(l.nlp.length!==1?'s':'')+'</span>';
+  html+='</div>';
+  if(l.nlp.length===0){html+='<div class="nlp-empty">No concerning language patterns detected.</div>';}
+  else{l.nlp.forEach(function(f){
+    var bc=f.sev==="critical"?"#7f1d1d":f.sev==="high"?"#7c2d12":"#334155";
+    html+='<div class="nlp-flag" style="border-color:'+bc+'"><div class="nlp-flag-head"><span class="sev-badge" style="background:'+sevColor(f.sev)+'">'+f.sev+'</span><span class="nlp-source">'+f.src+'</span><span class="nlp-date">'+f.dt+'</span></div>';
+    html+='<p class="nlp-excerpt">\u201C'+f.ex+'\u201D</p><div class="nlp-keywords">';
+    f.kw.forEach(function(k){html+='<span class="kw-tag">'+k+'</span>'});
+    html+='</div></div>';
+  })}
+  html+='</div>';
+
+  // Bottom
+  html+='<div class="bottom-grid"><div class="info-card"><h4>Mentor Information</h4><div class="mentor-name">'+l.mentor+'</div><div class="mentor-date">Last contact: '+l.lastContact+'</div>';
+  if(daysSince>14)html+='<div class="mentor-warn">\u26A0 '+daysSince+' days since last contact</div>';
+  html+='</div><div class="info-card"><h4>Coordinator Notes</h4><p class="notes-text">'+l.notes+'</p></div></div>';
+
+  document.getElementById("detail").innerHTML=html;
+  document.getElementById("back-btn").onclick=function(){renderDashboard()};
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
